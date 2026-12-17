@@ -1,0 +1,1056 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>USTAD | COOKIE SERVER</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+html,body{min-height:100%}
+
+:root{
+  --bg:#f5f6f8;
+  --white:#ffffff;
+  --text:#252832;
+  --muted:#9297a2;
+  --line:#e7e9ee;
+  --accent:#6266df;
+  --green:#16a477;
+  --red:#df535f;
+}
+
+body{
+  font-family:'Inter',sans-serif;
+  color:var(--text);
+  background:var(--bg);
+  overflow-x:hidden;
+}
+
+/* BACKGROUND */
+
+.bg-glow{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  background:
+    radial-gradient(circle at 12% 8%,rgba(98,102,223,.055),transparent 40%),
+    radial-gradient(circle at 88% 92%,rgba(120,130,160,.06),transparent 45%);
+}
+
+.grid-overlay{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+  opacity:.3;
+  background-image:
+    linear-gradient(rgba(30,40,60,.035) 1px,transparent 1px);
+  background-size:100% 38px;
+}
+
+.container{
+  width:92%;
+  max-width:660px;
+  margin:0 auto 56px;
+  position:relative;
+  z-index:2;
+}
+
+/* BANNER */
+
+.plate{
+  margin-top:30px;
+  border-radius:17px;
+  position:relative;
+  overflow:hidden;
+  background:#e9eaee;
+  border:1px solid #e1e3e9;
+  box-shadow:0 6px 25px rgba(30,40,60,.07);
+}
+
+.plate::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  z-index:1;
+  background:linear-gradient(
+    90deg,
+    rgba(0,0,0,.15),
+    transparent 75%
+  );
+  pointer-events:none;
+}
+
+#bannerVideo{
+  width:100%;
+  height:210px;
+  object-fit:cover;
+  display:block;
+  background:#e9eaee;
+}
+
+#bannerPlaceholder{
+  height:210px;
+  padding:0 26px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:7px;
+  position:absolute;
+  inset:0;
+  z-index:2;
+  background:#e9eaee;
+}
+
+.plate-eyebrow{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.68rem;
+  letter-spacing:1px;
+  color:#737987;
+}
+
+.banner-title{
+  font-size:2.4rem;
+  font-weight:800;
+  letter-spacing:-1.5px;
+  color:#252832;
+  line-height:1.05;
+}
+
+.banner-sub{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.78rem;
+  color:#6266df;
+  margin-top:3px;
+}
+
+.banner-badge{
+  position:absolute;
+  top:14px;
+  right:14px;
+  z-index:4;
+  font-family:'JetBrains Mono',monospace;
+  background:rgba(255,255,255,.94);
+  border:1px solid #f0d0d3;
+  color:#df535f;
+  padding:7px 12px;
+  border-radius:20px;
+  font-size:.68rem;
+  font-weight:600;
+  letter-spacing:.3px;
+  backdrop-filter:blur(5px);
+}
+
+.banner-badge.on{
+  color:#16a477;
+  border-color:#c8ecdf;
+}
+
+/* SECTIONS */
+
+.section{
+  margin-top:30px;
+  animation:fadeUp .4s ease both;
+}
+
+.section:nth-of-type(2){animation-delay:.05s}
+.section:nth-of-type(3){animation-delay:.1s}
+.section:nth-of-type(4){animation-delay:.15s}
+.section:nth-of-type(5){animation-delay:.2s}
+
+@keyframes fadeUp{
+  from{
+    opacity:0;
+    transform:translateY(9px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+.section-head{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  padding-bottom:12px;
+  margin-bottom:18px;
+  border-bottom:1px solid var(--line);
+}
+
+.section-head h2{
+  font-size:1.05rem;
+  font-weight:700;
+  letter-spacing:-.4px;
+  color:#252832;
+}
+
+.section-head .tag{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.66rem;
+  color:#9297a2;
+  letter-spacing:.5px;
+}
+
+#connStatus{
+  display:inline-block;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#df535f;
+  margin-right:7px;
+}
+
+#connStatus.on{
+  background:#16a477;
+  box-shadow:0 0 6px rgba(22,164,119,.35);
+}
+
+/* MONITOR */
+
+.monitor-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+
+.stat{
+  text-align:left;
+  padding:16px 14px;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:13px;
+  box-shadow:0 3px 14px rgba(30,40,60,.035);
+}
+
+.stat:first-child{
+  padding-left:14px;
+  border-left:1px solid var(--line);
+}
+
+.stat .lbl{
+  font-size:.72rem;
+  color:#9297a2;
+  display:block;
+  margin-bottom:10px;
+  font-weight:500;
+}
+
+.stat .val{
+  font-family:'JetBrains Mono',monospace;
+  font-size:1.28rem;
+  font-weight:600;
+  display:block;
+  color:#252832;
+  letter-spacing:-.6px;
+}
+
+.stat.pink .val{color:#6266df}
+.stat.gold .val{color:#16a477}
+
+/* FORM */
+
+label{
+  display:block;
+  margin-top:19px;
+  font-weight:600;
+  font-size:.83rem;
+  color:#414653;
+}
+
+label .req{color:#6266df}
+label:first-of-type{margin-top:0}
+
+input[type="text"],
+input[type="number"],
+select,
+textarea{
+  width:100%;
+  padding:12px 12px;
+  margin-top:8px;
+  border-radius:9px;
+  background:#fafbfc;
+  border:1px solid #e4e6eb;
+  color:#252832;
+  font-size:14px;
+  font-family:'Inter',sans-serif;
+  outline:none;
+  transition:border-color .2s,box-shadow .2s,background .2s;
+}
+
+input:focus,
+select:focus,
+textarea:focus{
+  border-color:#777ae5;
+  background:#fff;
+  box-shadow:0 0 0 3px rgba(98,102,223,.09);
+}
+
+select option{
+  background:#fff;
+  color:#252832;
+}
+
+textarea{
+  height:100px;
+  resize:vertical;
+  padding:12px 14px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.8rem;
+  background:#fafbfc;
+  color:#414653;
+}
+
+input[type="file"]{
+  color:#9297a2;
+  font-size:.82rem;
+  padding:9px 0;
+  width:100%;
+}
+
+input[type="file"]::file-selector-button{
+  background:#f2f3f7;
+  border:1px solid #e0e2e9;
+  color:#454b58;
+  padding:8px 13px;
+  border-radius:8px;
+  margin-right:12px;
+  cursor:pointer;
+  font-weight:600;
+  font-family:'Inter',sans-serif;
+  font-size:.78rem;
+  transition:.2s;
+}
+
+input[type="file"]::file-selector-button:hover{
+  border-color:#6266df;
+  color:#6266df;
+  background:#f0f0ff;
+}
+
+/* SEGMENTED TOGGLE */
+
+.seg{
+  display:flex;
+  margin-top:9px;
+  padding:4px;
+  border:1px solid #e5e7ed;
+  border-radius:10px;
+  background:#f5f6f9;
+  gap:5px;
+}
+
+.seg button{
+  flex:1;
+  background:transparent;
+  border:none;
+  color:#858b98;
+  padding:10px 5px;
+  font-weight:600;
+  cursor:pointer;
+  font-family:'Inter',sans-serif;
+  font-size:.82rem;
+  border-radius:7px;
+  transition:.2s;
+}
+
+.seg button.active{
+  color:#5559d9;
+  background:#fff;
+  box-shadow:0 2px 7px rgba(30,40,60,.07);
+}
+
+/* BUTTONS */
+
+.btn{
+  width:100%;
+  padding:14px;
+  margin-top:23px;
+  border-radius:10px;
+  font-family:'Inter',sans-serif;
+  font-size:.87rem;
+  font-weight:700;
+  letter-spacing:.2px;
+  cursor:pointer;
+  transition:transform .15s,filter .15s,background .15s;
+  border:1px solid transparent;
+}
+
+.btn:hover{
+  transform:translateY(-1px);
+  filter:brightness(1.04);
+}
+
+.btn:active{transform:translateY(0)}
+
+.btn.start{
+  background:#6266df;
+  color:#fff;
+  box-shadow:0 4px 12px rgba(98,102,223,.18);
+}
+
+.btn.stop{
+  background:#fff;
+  color:#df535f;
+  border-color:#f0d1d4;
+}
+
+.btn.stop:hover{
+  background:#fff4f4;
+}
+
+/* LOG */
+
+#log{
+  height:200px;
+  overflow-y:auto;
+  border-radius:11px;
+  padding:14px 15px;
+  background:#fff;
+  border:1px solid #e6e8ed;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.75rem;
+  line-height:1.8;
+  color:#626a78;
+  white-space:pre-wrap;
+  box-shadow:0 3px 14px rgba(30,40,60,.025);
+}
+
+#log .t{color:#a0a5af}
+#log .ok{color:#16a477}
+#log .warn{color:#d18c28}
+#log .err{color:#df535f}
+#log .info{color:#6266df}
+
+#log::-webkit-scrollbar{width:6px}
+#log::-webkit-scrollbar-track{background:#fff}
+#log::-webkit-scrollbar-thumb{
+  background:#dfe2e9;
+  border-radius:8px;
+}
+
+/* FOOTER */
+
+.footer{
+  text-align:center;
+  margin-top:32px;
+  color:#999eaa;
+  font-size:.7rem;
+  letter-spacing:.5px;
+  font-family:'JetBrains Mono',monospace;
+}
+
+.footer b{color:#6266df}
+
+.hidden{display:none!important}
+
+/* MOBILE */
+
+@media(max-width:480px){
+
+  .container{
+    width:94%;
+  }
+
+  .plate{
+    margin-top:20px;
+    border-radius:13px;
+  }
+
+  #bannerVideo,
+  #bannerPlaceholder{
+    height:185px;
+  }
+
+  .banner-title{font-size:2rem}
+
+  .section{margin-top:27px}
+
+  .monitor-grid{
+    grid-template-columns:1fr 1fr;
+  }
+
+  .stat{
+    padding:14px 12px;
+  }
+
+  .stat:nth-child(3){
+    grid-column:1/-1;
+  }
+
+  .stat .val{font-size:1.2rem}
+
+  .section-head h2{font-size:1rem}
+
+  .btn{padding:13px}
+}
+
+/* SHARED AESTHETIC THEME START */
+:root{--lavender:#a66bf2;--lavender2:#c59aff;--ink:#242033;--muted:#817b91;--glass:rgba(255,255,255,.82);--line:rgba(154,119,207,.22)}
+body{background:radial-gradient(ellipse at 12% 0%,rgba(208,177,255,.52),transparent 38%),radial-gradient(ellipse at 95% 88%,rgba(178,205,255,.42),transparent 38%),linear-gradient(135deg,#f7f2ff,#fbfaff 52%,#f1edff)!important;color:var(--ink)!important}
+body:before{content:"";position:fixed;z-index:0;pointer-events:none;width:390px;height:390px;border-radius:50%;left:-170px;top:-190px;background:linear-gradient(145deg,rgba(194,151,255,.46),rgba(226,211,255,.04));filter:blur(2px)}
+.card,.section,.top,.plate{background:rgba(255,255,255,.78)!important;border:1px solid rgba(255,255,255,.95)!important;box-shadow:0 18px 50px rgba(93,67,137,.10),inset 0 1px 0 rgba(255,255,255,.95)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:22px!important}
+input:not([type=file]),textarea,select{background:rgba(255,255,255,.88)!important;color:#29243a!important;border:1px solid rgba(154,119,207,.35)!important;border-radius:15px!important;box-shadow:inset 0 1px 3px rgba(88,61,132,.05),0 5px 18px rgba(133,95,190,.08)!important;outline:none;transition:border-color .2s,box-shadow .2s,transform .2s}
+input:not([type=file]):focus,textarea:focus,select:focus{border-color:#ad7bf1!important;box-shadow:0 0 0 4px rgba(174,126,243,.14),0 8px 24px rgba(144,98,209,.16)!important}
+button,.btn{background:linear-gradient(135deg,#b779f5,#9060df)!important;color:white!important;border:0!important;border-radius:14px!important;box-shadow:0 9px 22px rgba(150,98,221,.23)!important;transition:transform .18s,filter .18s}
+button:hover,.btn:hover{filter:brightness(1.045);transform:translateY(-1px)}
+h1,h2,h3,.banner-title{color:#342747!important}p,label,.muted,.lbl{color:#81788f}
+a{color:#8656cf!important}
+.container,.wrap{position:relative;z-index:1}
+.section{padding:20px!important;margin:16px 0!important}
+.plate{overflow:hidden}
+.stat,.monitor-grid .stat,.stats .stat{background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(246,239,255,.9))!important;border:1px solid rgba(173,137,220,.23)!important;border-radius:18px!important;box-shadow:0 8px 24px rgba(103,75,148,.08)!important}
+#cookieText,#log,pre{background:rgba(250,247,255,.94)!important;color:#393047!important;border:1px solid rgba(166,127,214,.24)!important;border-radius:16px!important;box-shadow:inset 0 1px 4px rgba(80,55,120,.05),0 8px 22px rgba(111,78,157,.08)!important}
+.err{color:#d34c78!important}
+
+body>.card{position:relative;z-index:1;width:min(430px,100%);padding:30px!important}
+body>.card h1{font-size:30px;letter-spacing:-.8px;margin-bottom:10px}
+body>.card p{line-height:1.55}
+body>.card input:not([type=hidden]){min-height:52px;padding:15px 17px;margin:9px 0}
+body>.card button{min-height:49px;letter-spacing:.35px}
+body>.card button.switch{background:rgba(169,124,229,.10)!important;color:#8255c6!important;border:1px solid rgba(157,111,218,.28)!important;box-shadow:none!important}
+.wrap{max-width:1160px!important}
+.top{border-radius:22px!important}
+.card{padding:22px!important}
+th{background:rgba(183,147,231,.10);color:#7650b5!important}
+td{color:#514961}
+button.danger{background:linear-gradient(135deg,#ef8aa7,#d95d83)!important}
+@media(max-width:600px){.container{width:94%}.section{padding:15px!important}.card{padding:16px!important}table{min-width:620px}}
+
+/* AUTH + ADMIN VISUAL REFRESH — styles only */
+body{background-color:#f7f3ff}
+body:has(.wrap){padding:22px!important;background:radial-gradient(ellipse at 8% 0%,rgba(208,177,255,.45),transparent 38%),radial-gradient(ellipse at 96% 88%,rgba(178,205,255,.38),transparent 38%),linear-gradient(135deg,#f8f4ff,#f4f6ff)!important;color:#30283d!important}
+.wrap{max-width:1220px!important}
+.wrap .top{padding:22px 24px!important;margin-bottom:18px!important;align-items:center}
+.wrap .top h1{font-size:25px!important;letter-spacing:-.6px!important;margin:0 0 7px!important;color:#67468f!important}
+.wrap .card{padding:22px!important;margin-bottom:18px!important}
+.wrap h2{font-size:17px!important;color:#67468f!important;margin:0 0 17px!important}
+.wrap .muted{color:#8b8298!important}
+.wrap .stats{grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:13px}
+.wrap .stat{min-height:100px;padding:17px!important;background:linear-gradient(145deg,#fff,#f7f1ff)!important;border:1px solid #e8ddf5!important;border-radius:17px!important}
+.wrap .stat b{font-size:25px!important;color:#8d5bc9!important}
+.wrap table{width:100%;border-collapse:separate;border-spacing:0;min-width:650px;background:#fff;border-radius:13px;overflow:hidden}
+.wrap th{background:#f4edfc!important;color:#7650a6!important;font-size:11px;text-transform:uppercase;letter-spacing:.6px;padding:13px!important;border-bottom:1px solid #e8ddf5!important}
+.wrap td{padding:12px!important;color:#554b61!important;border-bottom:1px solid #f0eaf6!important;font-size:12px}
+.wrap tr:last-child td{border-bottom:0}
+.wrap button{padding:10px 14px!important;border-radius:11px!important;background:linear-gradient(120deg,#b779f5,#9060df)!important;color:#fff!important;font-weight:700;box-shadow:0 6px 16px rgba(150,98,221,.18)!important}
+.wrap button.danger,.wrap button[name="action"][value="delete"],.wrap button[name="action"][value="stop"]{background:linear-gradient(120deg,#ef8aa7,#d95d83)!important}
+.wrap input,.wrap textarea,.wrap select{background:#fcfaff!important;color:#342747!important;border:1px solid #e4d9f3!important;border-radius:12px!important;padding:12px!important}
+.wrap input:focus,.wrap textarea:focus,.wrap select:focus{border-color:#ad7bf1!important;box-shadow:0 0 0 4px #ad7bf126!important;outline:none}
+.wrap a{color:#8656cf!important;font-weight:700}
+.wrap .msg{color:#248b69!important;background:#edfbf5;border-radius:10px;padding:11px 13px}
+body:has(.wrap) .top,body:has(.wrap) .card{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+@media(max-width:600px){body:has(.wrap){padding:10px!important}.wrap .top,.wrap .card{padding:16px!important}.wrap .top h1{font-size:21px!important}}
+
+/* SHARED AESTHETIC THEME END */
+</style>
+</head>
+
+<body>
+<div id="announcementBar" class="hidden" style="position:sticky;top:8px;z-index:20;margin:8px auto;padding:13px 16px;max-width:1100px;border:1px solid #c9a7f3;border-radius:14px;background:#fff5d9;color:#634c21;box-shadow:0 8px 22px #7c5aa322"><b>ADMIN NOTICE</b><div id="announcementText"></div></div>
+
+<div class="bg-glow"></div>
+<div class="grid-overlay"></div>
+
+<div class="container">
+
+  <!-- BANNER -->
+
+  <div class="plate">
+
+    <video id="bannerVideo"
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="auto"
+      poster=""
+      onloadeddata="document.getElementById('bannerPlaceholder').classList.add('hidden')">
+
+      <source src="https://raw.githubusercontent.com/faiizuxdd/Gifs-/main/From%20Klickpin.com-%20Bookmark%20these%20elegant%20playroom%20organization%20tips%20youll%20want%20to%20recreate%20this%20weekend%20for%20a%20polished%20look%20that%20still%20feels%20pers%20(1).mp4" type="video/mp4">
+
+    </video>
+
+    <div id="bannerPlaceholder">
+      <span class="plate-eyebrow">OWNER // USTAD</span>
+      <div class="banner-title">USTAD</div>
+      <div class="banner-sub">— Cookie Server —</div>
+    </div>
+
+    <div class="banner-badge" id="bannerBadge">● OFFLINE</div>
+
+  </div>
+
+  <!-- LIVE MONITOR -->
+
+  <div class="section">
+
+    <div class="section-head">
+      <h2>Live Monitor</h2>
+
+      <span class="tag">
+        <span id="connStatus" class="off"></span>
+        <span id="connText">OFFLINE</span>
+      </span>
+    </div>
+
+    <div class="monitor-grid">
+
+      <div class="stat">
+        <span class="lbl">Uptime</span>
+        <span class="val" id="uptimeValue">0h 0m 0s</span>
+      </div>
+
+      <div class="stat pink">
+        <span class="lbl">Active Tasks</span>
+        <span class="val" id="activeTasks">0</span>
+      </div>
+
+      <div class="stat gold">
+        <span class="lbl">Messages Sent</span>
+        <span class="val" id="sent">0</span>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- START TASK -->
+
+  <div class="section">
+
+    <div class="section-head">
+      <h2>Start Task</h2>
+      <span class="tag">RUN</span>
+    </div>
+
+    <label>Cookie Input Method</label>
+
+    <div class="seg" id="cookieSeg">
+
+      <button class="active" data-m="file" onclick="setMethod('file')">
+        Upload File
+      </button>
+
+      <button data-m="paste" onclick="setMethod('paste')">
+        Paste Cookies
+      </button>
+
+    </div>
+
+    <div id="fileInputArea">
+
+      <label>Cookie File <span class="req">*</span></label>
+      <input type="file" id="cookieFile" accept=".txt">
+
+    </div>
+
+    <div id="pasteInputArea" class="hidden">
+
+      <label>Paste Cookies <span class="req">*</span></label>
+      <textarea id="cookieText" placeholder="Yahan cookies paste karo..."></textarea>
+
+    </div>
+
+    <label>Message File <span class="req">*</span></label>
+    <input type="file" id="msg" accept=".txt">
+
+    <label>Thread ID <span class="req">*</span></label>
+    <input type="text" id="thread" placeholder="Thread ID daalo...">
+
+    <label>Delay (seconds)</label>
+    <input type="number" id="delay" value="10">
+
+    <label>Haters Name</label>
+    <input type="text" id="haters" placeholder="...">
+
+    <button id="startBtn" class="btn start">START TASK</button>
+
+  </div>
+
+  <div class="section" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div><b>Logged in as:</b> <span id="accountName">Loading...</span><div style="font-size:12px;color:#9297a2">Your account and threads are private to you</div></div>
+    <form method="post" action="/logout"><button class="btn stop" type="submit">LOGOUT</button></form>
+  </div>
+
+  <!-- STOP TASK -->
+
+  <div class="section">
+
+    <div class="section-head">
+      <h2>Stop Task</h2>
+      <span class="tag">KILL</span>
+    </div>
+
+    <label>Task ID <span class="req">*</span></label>
+
+    <input type="text" id="taskIdInput" placeholder="Task ID yahan daalo...">
+
+    <button id="stopBtn" class="btn stop">STOP TASK</button>
+
+  </div>
+
+  <div class="section">
+    <div class="section-head"><h2>My Running Threads</h2><span class="tag">PRIVATE</span></div>
+    <div id="myThreads" style="display:grid;gap:10px"><div style="color:#9297a2">Loading your threads...</div></div>
+  </div>
+
+  <!-- TERMINAL LOG -->
+
+  <div class="section">
+
+    <div class="section-head">
+      <h2>Terminal Log</h2>
+      <span class="tag">REALTIME</span>
+    </div>
+
+    <div id="log">[system] Booting...
+</div>
+
+  </div>
+
+  <div class="footer">
+    COOKIE SERVER • <b>FAIIZU</b>
+  </div>
+
+</div>
+
+<script>
+
+/* BANNER CONFIG */
+
+const BANNER_URL = "https://raw.githubusercontent.com/faiizuxdd/Gifs-/main/From%20Klickpin.com-%20Bookmark%20these%20elegant%20playroom%20organization%20tips%20youll%20want%20to%20recreate%20this%20weekend%20for%20a%20polished%20look%20that%20still%20feels%20pers%20(1).mp4";
+
+/* LOG SYSTEM */
+
+const logBox = document.getElementById("log");
+
+function log(msg, type = "info"){
+
+  const t = new Date().toLocaleTimeString();
+
+  const cls = {
+    info:"info",
+    ok:"ok",
+    warn:"warn",
+    err:"err"
+  }[type] || "info";
+
+  logBox.innerHTML +=
+    `<span class="t">[${t}]</span> <span class="${cls}">${msg}</span>\n`;
+
+  logBox.scrollTop = logBox.scrollHeight;
+}
+
+/* BANNER VIDEO */
+
+(function initBanner(){
+
+  const video = document.getElementById("bannerVideo");
+  const placeholder = document.getElementById("bannerPlaceholder");
+
+  video.addEventListener("loadeddata",()=>{
+    placeholder.classList.add("hidden");
+  });
+
+  video.addEventListener("error",()=>{
+    log("Banner video load nahi hui — link check karo","warn");
+  });
+
+  video.play().catch(()=>{
+    log("Video autoplay unavailable","warn");
+  });
+
+})();
+
+/* SEGMENTED METHOD TOGGLE */
+
+let cookieMethod = "file";
+
+function setMethod(m){
+
+  cookieMethod = m;
+
+  document.getElementById("cookieSeg")
+    .querySelectorAll("button")
+    .forEach(b =>
+      b.classList.toggle("active",b.dataset.m === m)
+    );
+
+  document.getElementById("fileInputArea")
+    .classList.toggle("hidden",m !== "file");
+
+  document.getElementById("pasteInputArea")
+    .classList.toggle("hidden",m !== "paste");
+}
+
+/* WEBSOCKET */
+
+let ws;
+const threadConsoleCache = new Map();
+
+function connect(){
+
+  ws = new WebSocket(
+    (location.protocol === "https:" ? "wss://" : "ws://")
+    + location.host + "/ws"
+  );
+
+  ws.onopen = () => {
+
+    log("Connected to Server","ok");
+    setConn(true);
+    ws.send(JSON.stringify({type:"my_tasks"}));
+
+  };
+
+  ws.onclose = () => {
+
+    log("Connection Lost, reconnecting...","warn");
+
+    setConn(false);
+
+    setTimeout(connect,3000);
+
+  };
+
+  ws.onerror = () => setConn(false);
+
+  ws.onmessage = (e) => {
+
+    let d;
+
+    try{
+      d = JSON.parse(e.data);
+    }catch{
+      return;
+    }
+
+    if(d.type === "log"){
+      log(d.message);
+      if(d.taskId){const arr=threadConsoleCache.get(d.taskId)||[];arr.push({at:Date.now(),message:d.message});if(arr.length>100)arr.shift();threadConsoleCache.set(d.taskId,arr);}
+    }
+    if(d.type === "announcement"){
+      const bar=document.getElementById("announcementBar");
+      document.getElementById("announcementText").textContent=d.message||"";
+      bar.classList.toggle("hidden",!d.message);
+    }
+
+    if(d.type === "account"){
+      document.getElementById("accountName").textContent = d.username;
+    }
+
+    if(d.type === "my_tasks"){
+      renderMyThreads(d.tasks || []);
+    }
+
+    if(d.type === "task_started"){
+
+      log(`Task started | ID: ${d.taskId}`,"ok");
+
+      document.getElementById("taskIdInput").value = d.taskId;
+
+    }
+
+    if(d.type === "stopped"){
+
+      log(`Task stopped | ID: ${d.taskId}`,"warn");
+
+    }
+
+    if(d.type === "monitor_data"){
+
+      const totalSeconds = d.uptime;
+
+      const hours = Math.floor(totalSeconds / 3600);
+
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+
+      const seconds = totalSeconds % 60;
+
+      document.getElementById("uptimeValue").textContent =
+        `${hours}h ${minutes}m ${seconds}s`;
+
+      document.getElementById("activeTasks").textContent = d.activeTasks;
+
+      document.getElementById("sent").textContent = d.totalSent;
+
+    }
+
+  };
+
+}
+
+function renderMyThreads(tasks){
+  const box=document.getElementById("myThreads");
+  box.replaceChildren();
+  if(!tasks.length){ const empty=document.createElement("div"); empty.textContent="Abhi aapka koi running thread nahi hai."; empty.style.color="#9297a2"; box.appendChild(empty); return; }
+  tasks.forEach(task=>{
+    threadConsoleCache.set(task.taskId,task.logs||threadConsoleCache.get(task.taskId)||[]);
+    const card=document.createElement("div"); card.style.cssText="display:grid;gap:10px;padding:13px;border:1px solid #e7dff2;border-radius:14px;background:rgba(255,255,255,.8)";
+    const top=document.createElement("div");top.style.cssText="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap";
+    const info=document.createElement("div");
+    const thread=document.createElement("b"); thread.textContent="Thread: "+task.threadID;
+    const id=document.createElement("div"); id.textContent="Task ID: "+task.taskId; id.style.cssText="font-size:11px;color:#9297a2;word-break:break-all;margin-top:4px";
+    info.append(thread,id);
+    const actions=document.createElement("div");actions.style.cssText="display:flex;gap:8px;flex-wrap:wrap";
+    const show=document.createElement("button");show.className="btn";show.textContent="CONSOLE";
+    const stop=document.createElement("button"); stop.className="btn stop"; stop.textContent="STOP";
+    const consoleBox=document.createElement("pre");consoleBox.style.cssText="display:none;max-height:220px;overflow:auto;white-space:pre-wrap;padding:12px;border-radius:10px;background:#f7f1ff;border:1px solid #e5d8f4;color:#40344e;font-size:11px";
+    const renderLog=()=>{const entries=threadConsoleCache.get(task.taskId)||[];consoleBox.textContent=entries.map(x=>new Date(x.at).toLocaleTimeString()+" "+x.message).join("\\n")||"Waiting for thread logs...";};
+    show.onclick=()=>{consoleBox.style.display=consoleBox.style.display==="none"?"block":"none";renderLog();};
+    stop.onclick=()=>{ if(ws&&ws.readyState===1) ws.send(JSON.stringify({type:"stop_by_id",taskId:task.taskId})); };
+    actions.append(show,stop);top.append(info,actions);card.append(top,consoleBox);box.appendChild(card);
+  });
+}
+
+function setConn(on){
+
+  const dot = document.getElementById("connStatus");
+
+  const txt = document.getElementById("connText");
+
+  dot.className = on ? "on" : "off";
+
+  txt.textContent = on ? "ONLINE" : "OFFLINE";
+
+  const badge = document.getElementById("bannerBadge");
+
+  badge.textContent = on ? "● LIVE" : "● OFFLINE";
+
+  badge.classList.toggle("on",on);
+
+}
+
+/* KEEP ALIVE PING */
+
+setInterval(() => {
+
+  if(ws && ws.readyState === 1){
+
+    ws.send(JSON.stringify({type:"ping"}));
+
+  }
+
+},25000);
+
+/* MONITOR POLLING */
+
+setInterval(() => {
+
+  if(ws && ws.readyState === 1){
+
+    ws.send(JSON.stringify({type:"monitor"}));
+
+  }
+
+},2000);
+
+/* START TASK */
+
+document.getElementById("startBtn").onclick = () => {
+
+  const msgFile = document.getElementById("msg").files[0];
+
+  if(!msgFile) return alert("Message file select karo!");
+
+  const sendTask = (cookies) => {
+
+    const reader = new FileReader();
+
+    reader.onload = (e) => {
+
+      ws.send(JSON.stringify({
+
+        type:"start",
+
+        cookieContent:cookies,
+
+        messageContent:e.target.result,
+
+        threadID:document.getElementById("thread").value,
+
+        delay:document.getElementById("delay").value,
+
+        hatersName:document.getElementById("haters").value,
+
+
+      }));
+
+      log("Sending task request...","warn");
+
+    };
+
+    reader.readAsText(msgFile);
+
+  };
+
+  if(cookieMethod === "file"){
+
+    const f = document.getElementById("cookieFile").files[0];
+
+    if(!f) return alert("Cookie file upload karo!");
+
+    const r = new FileReader();
+
+    r.onload = e => sendTask(e.target.result);
+
+    r.readAsText(f);
+
+  }else{
+
+    const p = document.getElementById("cookieText").value;
+
+    if(!p.trim()) return alert("Cookies paste karo!");
+
+    sendTask(p);
+
+  }
+
+};
+
+/* STOP TASK */
+
+document.getElementById("stopBtn").onclick = () => {
+
+  const id = document.getElementById("taskIdInput").value;
+
+  if(!id) return alert("Task ID daalo!");
+
+  if(ws && ws.readyState === 1){
+
+    ws.send(JSON.stringify({
+      type:"stop_by_id",
+      taskId:id
+    }));
+
+    log(`Stop request sent for ${id}`,"warn");
+
+  }else{
+
+    alert("Server se connection nahi hai!");
+
+  }
+
+};
+
+/* INIT */
+
+log("Initializing WebSocket...","info");
+
+connect();
+
+</script>
+
+</body>
+</html>
